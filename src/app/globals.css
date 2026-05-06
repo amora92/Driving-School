@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #0f172a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+:focus-visible {
+  outline: 3px solid #facc15;
+  outline-offset: 3px;
+}
+
+.content-html h2 {
+  margin-top: 2rem;
+  font-size: 1.5rem;
+  font-weight: 900;
+}
+
+.content-html h3 {
+  margin-top: 1.5rem;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.content-html p,
+.content-html li {
+  margin-top: 1rem;
+  line-height: 1.8;
+  color: #334155;
+}
+
+.content-html a {
+  color: #0f766e;
+  font-weight: 700;
+  text-decoration: underline;
+}

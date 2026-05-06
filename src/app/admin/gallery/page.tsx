@@ -1,0 +1,27 @@
+import Image from "next/image";
+import { AdminShell } from "@/components/admin/AdminShell";
+import { ImageManager } from "@/components/admin/ImageManager";
+import { collections, getDb } from "@/lib/mongodb";
+import type { GalleryImage } from "@/lib/types";
+
+export const dynamic = "force-dynamic";
+
+export default async function AdminGalleryPage() {
+  const db = await getDb();
+  const images = await db.collection<GalleryImage>(collections.gallery).find().sort({ createdAt: -1 }).toArray();
+
+  return (
+    <AdminShell>
+      <h1 className="mb-6 text-3xl font-black">Gallery management</h1>
+      <ImageManager />
+      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {images.map((image) => (
+          <figure key={image.imageUrl} className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+            <Image src={image.imageUrl} alt={image.alt} width={500} height={375} className="aspect-[4/3] w-full object-cover" />
+            <figcaption className="p-3 text-sm font-bold">{image.title}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </AdminShell>
+  );
+}
