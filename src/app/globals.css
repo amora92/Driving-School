@@ -3,17 +3,23 @@
 :root {
   --background: #ffffff;
   --foreground: #0f172a;
+  --ink: #06111f;
+  --road: #facc15;
+  --teal: #0f766e;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-manrope);
+  --font-display: var(--font-archivo);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+  font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  text-rendering: geometricPrecision;
 }
 
 :focus-visible {
@@ -44,4 +50,45 @@ body {
   color: #0f766e;
   font-weight: 700;
   text-decoration: underline;
+}
+
+.font-display {
+  font-family: var(--font-archivo), var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.road-grid {
+  background-image:
+    linear-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.premium-noise {
+  position: relative;
+}
+
+.premium-noise::after {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.08) 0.65px, transparent 0.65px);
+  background-size: 12px 12px;
+  content: "";
+  inset: 0;
+  opacity: 0.22;
+  pointer-events: none;
+  position: absolute;
+}
+
+.hero-bg {
+  background-image:
+    radial-gradient(circle at 80% 18%, rgba(20, 184, 166, 0.18), transparent 32%),
+    linear-gradient(135deg, #020617 0%, #0f172a 52%, #020617 100%);
+}
+
+@media (min-width: 640px) {
+  .hero-bg {
+    background-image: url("/images/northampton-driving-lesson-hero.webp");
+  }
 }

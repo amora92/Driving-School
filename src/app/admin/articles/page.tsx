@@ -6,9 +6,17 @@ import type { Article } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
+type AdminArticleListItem = Pick<Article, "_id" | "title" | "slug" | "published" | "updatedAt">;
+
 export default async function AdminArticlesPage() {
   const db = await getDb();
-  const articles = await db.collection<Article>(collections.articles).find().sort({ updatedAt: -1 }).toArray();
+  const articles = await db
+    .collection<Article>(collections.articles)
+    .find()
+    .project<AdminArticleListItem>({ title: 1, slug: 1, published: 1, updatedAt: 1 })
+    .sort({ updatedAt: -1 })
+    .limit(100)
+    .toArray();
 
   return (
     <AdminShell>

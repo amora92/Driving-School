@@ -1,4 +1,11 @@
-export const metadata = { title: "Privacy Policy" };
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Privacy Policy",
+  description: "Privacy policy for Apex Drive School enquiries, admin authentication, and website contact forms.",
+  path: "/privacy",
+});
+export const dynamic = "force-static";
 
 export default function PrivacyPage() {
   return (

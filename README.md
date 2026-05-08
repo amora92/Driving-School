@@ -32,6 +32,7 @@ Copy `.env.example` to `.env.local` for local development and set the same value
 
 ```txt
 NEXT_PUBLIC_SITE_URL=
+USE_MONGODB_IN_DEV=
 MONGODB_URI=
 MONGODB_DB=
 AUTH_SECRET=
@@ -62,7 +63,7 @@ Collections used:
 - `ContactMessages`
 - `DrivingLessons`
 
-The seed script creates useful indexes for admins, article slugs, published article queries, gallery queries, and contact messages.
+The seed script also verifies the production indexes. To refresh indexes without creating an admin, run `yarn db:indexes`.
 
 ## Image upload provider setup
 
@@ -116,7 +117,39 @@ Useful commands:
 yarn build
 yarn lint
 yarn seed:admin
+yarn db:indexes
 ```
+
+## Local development performance
+
+Use Node `20.19.0` locally to match Netlify and the dependency engine requirements. The project is currently in `D:\Web Dev Business Development\Driving School`; if Next.js reports a slow filesystem, move the repo to a shorter fast local path such as `C:\dev\driving-school` or `D:\dev\driving-school`.
+
+Avoid running local dev from OneDrive, Dropbox, Google Drive, network shares, or folders heavily scanned by antivirus. If your security policy allows it, exclude the project folder from real-time scanning.
+
+Useful dev commands:
+
+```bash
+npm run clean
+npm run dev
+npm run dev:webpack
+npm run dev:clean
+npm run dev:webpack:clean
+```
+
+`npm run clean` deletes `.next` and `node_modules/.cache`. Use it when dev mode gets stuck, when Turbopack logs repeated cache compaction errors, or after switching between Turbopack and Webpack.
+
+Turbopack is the default through `npm run dev`. If you see repeated `Compaction failed: Another write batch or compaction is already active` messages on Windows, use `npm run dev:webpack` as the stable local fallback.
+
+Public pages use fallback article/gallery content in development by default so the first page compile does not pull MongoDB into the route. Set `USE_MONGODB_IN_DEV=true` only when you need to test live public MongoDB reads locally.
+
+Dev mode first loads include compilation time and are not production timings. First navigation is always slower than later navigation, but a 30-second first page load usually points to slow filesystem/cache trouble. For real performance numbers, test production mode:
+
+```bash
+npm run build
+npm run start
+```
+
+If you see a hydration warning that mentions `inject_newsvd`, `chrome-extension://`, `Backpack`, or `window.ethereum`, test in Incognito with extensions disabled, a clean Chrome profile, or another browser. Those warnings are usually caused by browser extensions mutating the page before React hydrates.
 
 ## Seed the first admin user
 
@@ -178,6 +211,25 @@ Article Markdown is converted to HTML and sanitised before storage.
 - Articles do not show publicly: confirm `published` is enabled and the slug is unique.
 - Gallery upload fails: check Cloudinary credentials, file type, and 4MB size limit.
 - MongoDB connection fails: verify Atlas network access, username/password, and database name.
+
+## Performance checklist
+
+- Run `yarn lint` and `yarn build` before every deploy.
+- Test a production build locally with `yarn start` rather than judging performance from `yarn dev`.
+- Keep public layouts and content components as server components by default.
+- Keep client components limited to interactive islands such as the mobile menu, sticky mobile CTA, contact form, and admin editors.
+- Keep admin-only editor code under `/admin` so Markdown editing, uploads, and dashboard JavaScript stay out of the public bundle.
+- Keep large static content split by domain. Do not import article bodies or admin-only data into shared public layout components.
+- Use static generation or ISR for public pages. Articles, gallery, and the homepage currently revalidate every 5 minutes.
+- Keep MongoDB reads for public pages limited, projected, indexed, and wrapped in short timeouts. Sitemap generation must always fall back quickly.
+- Add or verify indexes with `yarn db:indexes` after changing article, gallery, admin, or contact queries.
+- Use `next/image` for gallery/admin images and fixed dimensions or aspect ratios to avoid layout shift.
+- Keep the hero image served as the compressed WebP background, and keep the Open Graph image at 1200x630.
+- Compress new gallery imagery before upload where possible. Admin uploads are validated for file type and size, but oversized source images still slow real users.
+- Avoid heavy animation patterns, scroll listeners, and public Framer Motion imports. Above-the-fold content should render visible immediately.
+- Check Lighthouse/PageSpeed after major changes and aim for 90+ performance, 95+ accessibility, 95+ SEO, and 95+ best practices.
+- Check mobile navigation, contact form loading/error states, keyboard focus states, and reduced-motion behaviour before launch.
+- Replace social media placeholder URLs in `src/lib/site.ts` before launch.
 
 ## Future improvements
 

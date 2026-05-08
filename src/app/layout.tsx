@@ -1,34 +1,50 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Archivo, Manrope } from "next/font/google";
 import "./globals.css";
-import { Footer } from "@/components/public/Footer";
-import { Header } from "@/components/public/Header";
+import { defaultShareImage, JsonLd, localBusinessSchema, site, websiteSchema } from "@/lib/seo";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"] });
+const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"] });
+const rootJsonLd = [localBusinessSchema(), websiteSchema()];
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  metadataBase: new URL(site.url),
   title: {
-    default: "Apex Drive School Northampton",
+    default: "Apex Drive School Northampton | Driving Lessons Northamptonshire",
     template: "%s | Apex Drive School",
   },
-  description:
-    "Trusted driving lessons in Northampton for manual, automatic, refresher, and intensive learner drivers.",
+  description: site.defaultDescription,
+  alternates: { canonical: site.url },
   openGraph: {
     title: "Apex Drive School Northampton",
-    description: "DVSA-approved driving lessons across Northampton and nearby villages.",
+    description: site.defaultDescription,
     type: "website",
     locale: "en_GB",
+    siteName: site.name,
+    url: site.url,
+    images: [
+      {
+        url: defaultShareImage,
+        width: 1200,
+        height: 630,
+        alt: "Apex Drive School driving lesson in Northampton",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Apex Drive School Northampton",
+    description: site.defaultDescription,
+    images: [defaultShareImage],
   },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} h-full`}>
+    <html lang="en" className={`${manrope.variable} ${archivo.variable} h-full`}>
       <body className="flex min-h-full flex-col antialiased">
-        <Header />
+        <JsonLd data={rootJsonLd} />
         {children}
-        <Footer />
       </body>
     </html>
   );
